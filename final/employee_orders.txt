@@ -1,0 +1,23 @@
+Order: 59, austin
+Flavor: Vanilla
+Mix level: Light
+Base: Small
+Shift status: Off shift
+Employee number: 1901234
+Toppings:
+- Plain
+Subtotal: $5.50
+Employee discount: 50% (-$2.75)
+Total: $2.75
+
+Order: 89, austin
+Flavor: Vanilla
+Mix level: Light
+Base: Small
+Employee number: 1901234
+Toppings:
+- Brownie
+Subtotal: $5.50
+Employee discount: 50% (-$2.75)
+Total: $2.75
+

@@ -4,29 +4,10 @@ Project: Bober Custard POS
 """
 
 import random  # from magic_8ball.py
+import employees
 import read_menu
 
-"""
-things to do:
-
-2. add a file system
-3. more toppings
-5. make the customer ticket better
-
-AI recommends:
-
-Create main.py to run the program.
-Create employees.py for employee records.
-Create orders.py for order records.
-Create print_orders.py to print order tickets.
-Create employees.txt and orders.txt.
-Write functions to load and save employees and orders.
-Add options to create, find, update, and delete records.
-Use employee dictionaries and lists to organize data.
-Add type hints and the required order price calculations.
-Handle input and file errors, and log errors in error.txt.
-"""
-DATA_FILE = "order.txt"
+DATA_FILE = "final\\order.txt"
 
 
 def get_menu_values():
@@ -50,20 +31,54 @@ def take_order():
     name = input("Can I get a name for the order: ")
     menu_values = get_menu_values()
     size_text = menu_values["sizes"]
+    flavors_text = menu_values["flavors"]
     topping_text = menu_values["toppings"]
     price_text = menu_values["prices"]
+    mixed_text = menu_values["mixed"]
 
     sizes = []
     for size in size_text.split(","):
         size = size.strip()
         if size != "":
             sizes.append(size)
+    flavors = []
+    for flavor in flavors_text.split(","):
+        flavor = flavor.strip()
+        if flavor != "":
+            flavors.append(flavor)
 
     toppings = []
     for topping in topping_text.split(","):
         topping = topping.strip()
         if topping != "" and topping.lower() != "plain":
             toppings.append(topping)
+    mixed = []
+    for mix in mixed_text.split(","):
+        mix = mix.strip()
+        if mix != "":
+            mixed.append(mix)
+
+    while True:
+        read_menu.print_flavors(", ".join(flavors))
+        try:
+            flavor_choice = int(input("Please enter the number for your flavor: "))
+            if 1 <= flavor_choice <= len(flavors):
+                chosen_flavor = flavors[flavor_choice - 1]
+                break
+            print(f"Please choose a number from 1 to {len(flavors)}.")
+        except ValueError:
+            print("Please enter a number.")
+
+    while True:
+        read_menu.print_mixed(", ".join(mixed))
+        try:
+            mixed_choice = int(input("Please enter the number for the mix level: "))
+            if 1 <= mixed_choice <= len(mixed):
+                chosen_mixed = mixed[mixed_choice - 1]
+                break
+            print(f"Please choose a number from 1 to {len(mixed)}.")
+        except ValueError:
+            print("Please enter a number.")
 
     read_menu.print_sizes(size_text, price_text)
     list_length = len(sizes)
@@ -94,7 +109,7 @@ def take_order():
         except ValueError:
             print("Please enter a number.")
 
-    return name, size_choice, chosen_toppings
+    return name, size_choice, chosen_flavor, chosen_mixed, chosen_toppings
 
 
 def calculate_total(size_choice, chosen_toppings):
@@ -125,40 +140,80 @@ def customer_info(name):
     return system_label, customer_label
 
 
-def send_data(system_label, size_choice, chosen_toppings, total):
+def send_data(
+    system_label,
+    size_choice,
+    chosen_flavor,
+    chosen_mixed,
+    chosen_toppings,
+    subtotal,
+    discount_rate,
+    employee_number,
+    discount_amount,
+    total,
+):
     """Print an organized ticket for the person making the custard."""
     size_text = get_menu_values()["sizes"]
     sizes = size_text.split(",")
     print("\n--- Custard Order ---")
     print(f"Order: {system_label}")
+    print(f"Flavor: {chosen_flavor}")
+    print(f"Mix level: {chosen_mixed}")
     print(f"Base: {sizes[size_choice - 1].strip()}")
+    if employee_number != "":
+        print(f"Employee number: {employee_number}")
     print("Toppings:")
     if chosen_toppings:
         for topping in chosen_toppings:
             print(f"- {topping}")
     else:
         print("- Plain")
-    with open(DATA_FILE, "a") as file:
+    print(f"Subtotal: ${subtotal:.2f}")
+    print(f"Employee discount: {discount_rate:.0%} (-${discount_amount:.2f})")
+    print(f"Total: ${total:.2f}")
+    output_file = DATA_FILE
+    if discount_rate > 0:
+        output_file = employees.EMPLOYEE_ORDERS_FILE
+    with open(output_file, "a") as file:
         file.write(f"Order: {system_label}\n")
+        file.write(f"Flavor: {chosen_flavor}\n")
+        file.write(f"Mix level: {chosen_mixed}\n")
         file.write(f"Base: {sizes[size_choice - 1].strip()}\n")
+        if employee_number != "":
+            file.write(f"Employee number: {employee_number}\n")
         file.write("Toppings:\n")
         if chosen_toppings:
             for topping in chosen_toppings:
                 file.write(f"- {topping}\n")
         else:
             file.write("- Plain\n")
+        file.write(f"Subtotal: ${subtotal:.2f}\n")
+        file.write(f"Employee discount: {discount_rate:.0%} (-${discount_amount:.2f})\n")
         file.write(f"Total: ${total:.2f}\n")
         file.write("\n")
 
 
 def main():
-    name, size_choice, chosen_toppings = take_order()
+    name, size_choice, chosen_flavor, chosen_mixed, chosen_toppings = take_order()
     system_label, customer_label = customer_info(name)
-    total = calculate_total(size_choice, chosen_toppings)
+    subtotal = calculate_total(size_choice, chosen_toppings)
+    discount_rate, employee_number = employees.get_employee_discount()
+    discount_amount = subtotal * discount_rate
+    total = subtotal - discount_amount
 
     print(f"\n{customer_label}")
-    send_data(system_label, size_choice, chosen_toppings, total)
-    print(f"Total: ${total:.2f}")
+    send_data(
+        system_label,
+        size_choice,
+        chosen_flavor,
+        chosen_mixed,
+        chosen_toppings,
+        subtotal,
+        discount_rate,
+        employee_number,
+        discount_amount,
+        total,
+    )
 
 
 if __name__ == "__main__":

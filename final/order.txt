@@ -1,0 +1,47 @@
+Order: 08, Auston
+Flavor: Strawberries
+Mix level: Medium
+Base: Medium
+Toppings:
+- Chocolate Chips
+- Cookie Dough
+- Caramel Sauce
+- Strawberries
+Total: $9.50
+
+Order: 76, Austin
+Flavor: Vanilla
+Mix level: Heavy
+Base: Medium
+Shift status: On shift
+Toppings:
+- Chocolate Chips
+- Cookie Dough
+- Caramel Sauce
+- Brownie
+Subtotal: $9.50
+Employee discount: 50% (-$4.75)
+Total: $4.75
+
+Order: 15, austin
+Flavor: Vanilla
+Mix level: Light
+Base: Small
+Shift status: No employee number registered
+Toppings:
+- Hot Fudge
+Subtotal: $5.50
+Employee discount: 0% (-$0.00)
+Total: $5.50
+
+Order: 54, austin
+Flavor: Vanilla
+Mix level: Light
+Base: Small
+Shift status: No employee number registered
+Toppings:
+- Hot Fudge
+Subtotal: $5.50
+Employee discount: 0% (-$0.00)
+Total: $5.50
+

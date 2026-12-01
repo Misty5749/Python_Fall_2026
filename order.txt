@@ -1,7 +1,0 @@
-Order: 94, Austin
-Base: Medium
-Toppings:
-- Oreos
-- Brownie
-- Bananas
-
